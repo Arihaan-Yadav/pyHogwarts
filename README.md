@@ -9,7 +9,7 @@ A Python command-line application built with Object-Oriented Programming (OOP) t
 - **🎩 The Sorting Hat (`SortingHat`):** Automatically assigns students to **Gryffindor**, **Ravenclaw**, **Hufflepuff**, or **Slytherin** based on their dominant personality trait (`brave`, `studious`, `loyal`, `ambitious`).
 - **📋 FIFO Sorting Queue (`queue.Queue`):** Lines up incoming students in order and simulates Sorting Hat deliberation with dramatic `time.sleep()` pauses.
 - **🏆 House Cup Tracking:** Add or deduct points for any house, view live house rosters and standings, and declare the House Cup winner.
-- **💾 Automatic CSV Persistence:** Automatically creates and updates `hogwarts_students.csv` whenever a student is sorted, reloading existing rosters on startup.
+- **💾 Automatic CSV Persistence & Reader:** Automatically creates and updates `hogwarts_students.csv` whenever a student is sorted, reloads existing rosters on startup, and lets you read all saved CSV records directly from the menu.
 - **🗑️ Safe Term Reset:** Includes a two-step confirmation system (`y/n` + typing `DELETE`) to wipe `hogwarts_students.csv` and reset house rosters for a new term.
 - **🛡️ Custom Exception Handling:** Uses dedicated `StudentInHouseError` and `TraitHouseError` exceptions to guard against duplicate sorting or invalid traits.
 
@@ -22,6 +22,7 @@ hogwarts-project/
 ├── main.py                  # Interactive CLI, queue processing, and CSV file management
 ├── hogwarts_students.csv    # Auto-generated on first student sort (stores name, trait, house)
 ├── README.md                # Project documentation
+├── .gitignore               # Git ignore rules for cache, virtual envs, and local CSV saves
 └── essentials/
     └── hogwarts.py          # Core OOP models (Hogwarts, House, Student, SortingHat, Exceptions)
 ```
@@ -132,7 +133,7 @@ Make sure the output shows `Python 3.10.x` or newer.
 
 ---
 
-## 🎮 Usage Guide
+## 🎮 Extended Usage Guide
 
 ### 1. Startup & Automatic Roster Loading
 When `main.py` starts, it checks for `hogwarts_students.csv` in the current directory:
@@ -143,12 +144,13 @@ When `main.py` starts, it checks for `hogwarts_students.csv` in the current dire
 
 | Option | Action | Detailed Behavior |
 | :--- | :--- | :--- |
-| **1** | **Add another student** | Prompts for a student's **name** and **trait**, places them in a FIFO `queue.Queue`, pauses `1.5s` while the Sorting Hat deliberates, assigns their house, and appends them to `hogwarts_students.csv`. |
-| **2** | **Add or deduct points** | Prompts for a house name (`Gryffindor`, `Ravenclaw`, `Hufflepuff`, or `Slytherin`) and an integer (e.g., `50` to award points or `-20` to deduct). House points automatically floor at `0` and cannot become negative. |
-| **3** | **View house standings** | Prints every house's founder, current point total, student count, and full list of sorted student names. |
-| **4** | **Declare House Cup** | Runs a `3.5s` dramatic countdown and crowns the house with the highest point total (`max()`). |
-| **5** | **Delete CSV & reset** | Triggers a two-stage safety check before permanently deleting `hogwarts_students.csv` from disk and resetting all in-memory rosters and points to `0`. |
-| **6** | **Exit** | Exits the program cleanly. All previously sorted students remain safely stored in `hogwarts_students.csv`. |
+| **1** | **Add another student (and sort)** | Prompts for a student's **name** and **trait**, places them in a FIFO `queue.Queue`, pauses `1.5s` while the Sorting Hat deliberates, assigns their house, and appends them to `hogwarts_students.csv`. |
+| **2** | **Add or deduct house points** | Prompts for a house name (`Gryffindor`, `Ravenclaw`, `Hufflepuff`, or `Slytherin`) and an integer (e.g., `50` to award points or `-20` to deduct). House points automatically floor at `0` and cannot become negative. |
+| **3** | **View current house standings** | Prints every house's founder, current point total, student count, and full list of sorted student names in memory. |
+| **4** | **Read & display saved CSV records** | Reads `hogwarts_students.csv` directly from disk using `csv.DictReader` and displays a formatted table of all saved rows (`No.`, `Name`, `Trait`, `House`). |
+| **5** | **Declare the House Cup winner** | Runs a `3.5s` dramatic countdown and crowns the house with the highest point total (`max()`). |
+| **6** | **Delete CSV & reset school for next term** | Triggers a two-stage safety check before permanently deleting `hogwarts_students.csv` from disk and resetting all in-memory rosters and points to `0`. |
+| **7** | **Exit** | Exits the program cleanly. All previously sorted students remain safely stored in `hogwarts_students.csv`. |
 
 ### 3. Supported Traits & House Mapping
 
@@ -181,18 +183,20 @@ What would you like to do next?
 1. Add another student (and sort)
 2. Add or deduct house points
 3. View current house standings
-4. Declare the House Cup winner
-5. Delete CSV & reset school for next term
-6. Exit
-Choose an option (1-6): 2
+4. Read & display saved CSV records
+5. Declare the House Cup winner
+6. Delete CSV & reset school for next term
+7. Exit
+Choose an option (1-7): 4
 
-Which house? (Gryffindor/Ravenclaw/Hufflepuff/Slytherin): Ravenclaw
-How many points to add/deduct for Ravenclaw? (e.g., 50 or -10): 50
-✅ Ravenclaw now has 50 points.
+📄 --- RECORDS IN 'hogwarts_students.csv' (1 total) ---
+No.   Name                   Trait        House          
+--------------------------------------------------------
+1     Hermione Granger       studious     Ravenclaw      
 ```
 
-### 5. Resetting for a New Term (Option 5)
-To prevent accidental data loss, Option `5` requires two distinct confirmations:
+### 5. Resetting for a New Term (Option 6)
+To prevent accidental data loss, Option `6` requires two distinct confirmations:
 1. Type `y` at the first `(y/n)` prompt.
 2. Type `DELETE` in **all caps** at the final warning prompt.
 

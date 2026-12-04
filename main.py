@@ -2,7 +2,6 @@ import csv
 import os
 import queue
 import time
-from pathlib import Path
 from essentials.hogwarts import (
     Hogwarts,
     SortingHat,
@@ -16,7 +15,7 @@ CSV_HEADERS = ["name", "trait", "house"]
 
 
 def load_students_from_csv(school: Hogwarts, filename: str = CSV_FILE) -> None:
-    """Loads previously saved students from the CSV file into their houses."""
+    """Reads the CSV file on startup and loads saved students into their houses."""
     if not os.path.exists(filename):
         return
 
@@ -37,13 +36,33 @@ def load_students_from_csv(school: Hogwarts, filename: str = CSV_FILE) -> None:
         print(f"📂 Loaded {loaded_count} existing student(s) from '{filename}'.")
 
 
+def read_csv_records(filename: str = CSV_FILE) -> None:
+    """Reads and displays all student records directly from the CSV file."""
+    if not os.path.exists(filename):
+        print(f"\nℹ️ No '{filename}' file found yet. Sort a student first to create it!")
+        return
+
+    with open(filename, mode="r", newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        rows = list(reader)
+
+    if not rows:
+        print(f"\nℹ️ '{filename}' is currently empty.")
+        return
+
+    print(f"\n📄 --- RECORDS IN '{filename}' ({len(rows)} total) ---")
+    print(f"{'No.':<5} {'Name':<22} {'Trait':<12} {'House':<15}")
+    print("-" * 56)
+    for idx, row in enumerate(rows, start=1):
+        print(f"{idx:<5} {row['name']:<22} {row['trait']:<12} {row['house']:<15}")
+
+
 def save_student_to_csv(student: Student, filename: str = CSV_FILE) -> None:
     """Appends a newly sorted student to the CSV file."""
     file_exists = os.path.exists(filename)
 
     with open(filename, mode="a", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=CSV_HEADERS)
-        # Write the header row only if the file is brand new
         if not file_exists:
             writer.writeheader()
         writer.writerow({
@@ -54,20 +73,27 @@ def save_student_to_csv(student: Student, filename: str = CSV_FILE) -> None:
 
 
 def clear_csv_records(school: Hogwarts, filename: str = CSV_FILE) -> None:
-    """Entirely removes the CSV file and resets all house rosters for the next term."""
-    confirm = input(f"\n⚠️ Are you sure you want to delete '{filename}' and clear all rosters? (y/n): ").strip().lower()
-    if confirm != "y":
+    """Asks for confirmation twice before removing the CSV file and resetting all rosters."""
+    first_confirm = input(
+        f"\n⚠️ Are you sure you want to delete '{filename}' and reset all rosters? (y/n): "
+    ).strip().lower()
+    if first_confirm != "y":
         print("Deletion cancelled.")
         return
 
-    # 1. Remove the CSV file from disk if it exists
+    second_confirm = input(
+        "🚨 FINAL WARNING: This cannot be undone. Type 'DELETE' to permanently erase all records: "
+    ).strip()
+    if second_confirm != "DELETE":
+        print("Second confirmation failed. Deletion cancelled.")
+        return
+
     if os.path.exists(filename):
         os.remove(filename)
         print(f"🗑️ '{filename}' has been completely removed.")
     else:
         print(f"ℹ️ No '{filename}' file found on disk.")
 
-    # 2. Clear active students in memory so the current session matches the clean slate
     for house in school.houses.values():
         house.students.clear()
         house.points = 0
@@ -139,14 +165,13 @@ def declare_house_cup(school: Hogwarts) -> None:
 
 
 def main():
-    os.system('cls' if os.name == 'nt' else 'clear')
+    os.system("cls" if os.name == "nt" else "clear")
     school = Hogwarts()
     sorting_queue: queue.Queue[Student] = queue.Queue()
 
     print(f"🏰 Welcome to {school}!")
     load_students_from_csv(school)
 
-    # Ask if user wants to add a student immediately on startup
     start_add = input("\nWould you like to sort a new student right now? (y/n): ").strip().lower()
     if start_add == "y":
         add_new_student_to_queue(sorting_queue)
@@ -157,11 +182,12 @@ def main():
         print("1. Add another student (and sort)")
         print("2. Add or deduct house points")
         print("3. View current house standings")
-        print("4. Declare the House Cup winner")
-        print("5. Delete CSV & reset school for next term")
-        print("6. Exit")
+        print("4. Read & display saved CSV records")
+        print("5. Declare the House Cup winner")
+        print("6. Delete CSV & reset school for next term")
+        print("7. Exit")
 
-        choice = input("Choose an option (1-6): ").strip()
+        choice = input("Choose an option (1-7): ").strip()
 
         if choice == "1":
             add_new_student_to_queue(sorting_queue)
@@ -171,14 +197,16 @@ def main():
         elif choice == "3":
             view_standings(school)
         elif choice == "4":
-            declare_house_cup(school)
+            read_csv_records()
         elif choice == "5":
-            clear_csv_records(school)
+            declare_house_cup(school)
         elif choice == "6":
+            clear_csv_records(school)
+        elif choice == "7":
             print("👋 Mischief Managed. Goodbye!")
             break
         else:
-            print("❌ Invalid choice. Please select a number from 1 to 6.")
+            print("❌ Invalid choice. Please select a number from 1 to 7.")
 
 
 if __name__ == "__main__":

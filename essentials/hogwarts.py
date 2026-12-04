@@ -1,3 +1,11 @@
+# Errors
+class StudentInHouseError(Exception):
+    pass
+
+class TraitHouseError(Exception):
+    pass
+
+
 class Student:
     def __init__(self, name, trait):
         self.name = name
@@ -53,12 +61,12 @@ class SortingHat:
     @classmethod
     def sort_student(cls, student: Student, hogwarts: Hogwarts) -> str:
         if student.house is not None:
-            raise ValueError(f"{student.name} is already sorted into {student.house}!")
+            raise StudentInHouseError(f"{student.name} is already sorted into {student.house}!")
 
         house_name = cls.trait_map.get(student.trait)
         if house_name is None:
-            raise ValueError(f"No house configured for trait: {student.trait!r}")
+            raise TraitHouseError(f"No house configured for trait: {student.trait!r}")
 
         hogwarts.houses[house_name].add_student(student)
         return house_name
-        
+

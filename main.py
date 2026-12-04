@@ -138,6 +138,7 @@ def declare_house_cup(school: Hogwarts) -> None:
 
 
 def main():
+    os.system('cls' if os.name == 'nt' else 'clear')
     school = Hogwarts()
     sorting_queue: queue.Queue[Student] = queue.Queue()
 

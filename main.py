@@ -135,6 +135,7 @@ def declare_house_cup(school: Hogwarts) -> None:
 
     winner = school.house_cup_winner()
     print(f"🎉 THE HOUSE CUP GOES TO {winner.name.upper()} WITH {winner.points} POINTS! 🎉\n")
+    time.sleep(2)
 
 
 def main():

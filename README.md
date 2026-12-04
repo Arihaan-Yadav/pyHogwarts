@@ -133,7 +133,7 @@ Make sure the output shows `Python 3.10.x` or newer.
 
 ---
 
-## 🎮 Extended Usage Guide
+## 🎮 Usage Guide
 
 ### 1. Startup & Automatic Roster Loading
 When `main.py` starts, it checks for `hogwarts_students.csv` in the current directory:

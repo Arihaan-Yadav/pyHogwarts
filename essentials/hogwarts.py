@@ -71,7 +71,7 @@ class SortingHat:
         return house_name
 
 
-def main():
+def main(): # As a test!
     school = Hogwarts()
 
     student1 = Student("Harry Potter", "brave")

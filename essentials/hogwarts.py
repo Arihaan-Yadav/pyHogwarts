@@ -45,7 +45,7 @@ class Hogwarts:
             "Slytherin": House("Slytherin", "Salazar Slytherin", "Serpent", "Water"),
         }
     def house_cup_winner(self):
-        return max(self.house.value(), key=lambda house: house.points)
+        return max(self.houses.values(), key=lambda house: house.points)
 
     def __str__(self):
         return "Hogwarts School of Witchcraft and Wizardry"
@@ -70,3 +70,22 @@ class SortingHat:
         hogwarts.houses[house_name].add_student(student)
         return house_name
 
+
+def main():
+    school = Hogwarts()
+
+    student1 = Student("Harry Potter", "brave")
+    student2 = Student("Draco Malfoy", "ambitious")
+
+    sorter = SortingHat()
+    sorter.sort_student(student1, school)
+
+    school.houses["Gryffindor"].update_points(500)
+    school.houses["Slytherin"].update_points(200)
+
+    cup_winner = school.house_cup_winner()
+    print(f"Winner: {cup_winner}")
+
+
+if __name__ == "__main__":
+    main()

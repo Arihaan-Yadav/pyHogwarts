@@ -101,7 +101,7 @@ def main():
         elif choice == "4":
             declare_house_cup(school)
         elif choice == "5":
-            print("👋 Mischief Managed. Goodbye!")
+            print("👋 Mischief Managed. Goodbye and have a nice day!")
             break
         else:
             print("❌ Invalid choice. Please select a number from 1 to 5.")

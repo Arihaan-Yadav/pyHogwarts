@@ -9,6 +9,12 @@ venv/
 env/
 ENV/
 
+# PyInstaller build outputs & executables
+build/
+dist/
+*.spec
+*.exe
+
 # Project runtime save data (auto-generated CSV files)
 hogwarts_students.csv
 *.csv

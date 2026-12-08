@@ -12,6 +12,7 @@ A Python command-line application built with Object-Oriented Programming (OOP) t
 - **💾 Automatic CSV Persistence & Reader:** Automatically creates and updates `hogwarts_students.csv` whenever a student is sorted, reloads existing rosters on startup, and lets you read all saved CSV records directly from the menu.
 - **🗑️ Safe Term Reset:** Includes a two-step confirmation system (`y/n` + typing `DELETE`) to wipe `hogwarts_students.csv` and reset house rosters for a new term.
 - **🛡️ Custom Exception Handling:** Uses dedicated `StudentInHouseError` and `TraitHouseError` exceptions to guard against duplicate sorting or invalid traits.
+- **📦 Standalone Executable Builder:** Includes `build.bat` and `build.sh` scripts to compile `pyHogwarts` into a standalone app with a custom `.ico` icon.
 
 ---
 
@@ -20,9 +21,12 @@ A Python command-line application built with Object-Oriented Programming (OOP) t
 ```text
 hogwarts-project/
 ├── main.py                  # Interactive CLI, queue processing, and CSV file management
+├── app_icon.ico             # Custom application icon for the compiled executable
+├── build.bat                # Automated setup & PyInstaller build script (Windows)
+├── build.sh                 # Automated setup & PyInstaller build script (macOS/Linux)
 ├── hogwarts_students.csv    # Auto-generated on first student sort (stores name, trait, house)
 ├── README.md                # Project documentation
-├── .gitignore               # Git ignore rules for cache, virtual envs, and local CSV saves
+├── .gitignore               # Git ignore rules for cache, build outputs, and local CSV saves
 └── essentials/
     └── hogwarts.py          # Core OOP models (Hogwarts, House, Student, SortingHat, Exceptions)
 ```
@@ -31,7 +35,7 @@ hogwarts-project/
 
 ## 💻 Installing Python (All Operating Systems)
 
-This project requires **Python 3.10 or higher** (for modern union type annotations like `str | None`). No external third-party packages are needed.
+This project requires **Python 3.10 or higher** (for modern union type annotations like `str | None`). Running `main.py` directly requires no third-party packages (`csv`, `time`, `queue`, and `os` are built into Python).
 
 ### 🪟 Windows
 
@@ -96,9 +100,8 @@ This project requires **Python 3.10 or higher** (for modern union type annotatio
    ```bash
    sudo zypper install python3
    ```
-5. **Cross-Distro via pyenv or uv:**
+5. **Cross-Distro via uv:**
    ```bash
-   # Using Astral's uv (fast standalone installer)
    curl -LsSf https://astral.sh | sh
    uv python install 3.12
    ```
@@ -117,6 +120,7 @@ Make sure the output shows `Python 3.10.x` or newer.
 
 ## 🚀 Running the Application
 
+### Option A: Run Directly with Python
 1. Clone or download the project directory.
 2. Navigate into the root project folder (`hogwarts-project/`) where `main.py` and the `essentials/` folder are located:
    ```bash
@@ -133,10 +137,30 @@ Make sure the output shows `Python 3.10.x` or newer.
 
 ---
 
+### Option B: Build a Standalone Executable (`.exe`) with Custom Icon
+Because compiled binaries (`dist/`, `build/`, `*.exe`) are excluded from Git via `.gitignore`, you can build your own standalone executable locally in one step:
+
+#### 🪟 Windows (`build.bat`)
+Double-click **`build.bat`** in the root folder—or run it from Command Prompt:
+```bat
+build.bat
+```
+This automatically checks for Python (installing it via `winget` if missing), installs `pyinstaller`, and compiles **`dist\pyHogwarts.exe`** with your custom icon.
+
+#### 🍎 macOS / 🐧 Linux (`build.sh`)
+Open your terminal in the root folder, make the script executable, and run it:
+```bash
+chmod +x build.sh
+./build.sh
+```
+This installs `pyinstaller` and outputs your standalone executable inside the **`dist/`** folder.
+
+---
+
 ## 🎮 Usage Guide
 
 ### 1. Startup & Automatic Roster Loading
-When `main.py` starts, it checks for `hogwarts_students.csv` in the current directory:
+When `main.py` (or `pyHogwarts.exe`) starts, it checks for `hogwarts_students.csv` in the current directory:
 - **First Run:** No CSV exists yet. The program greets you and asks if you want to sort a new student immediately (`y/n`).
 - **Subsequent Runs:** Existing students are automatically loaded into their houses (`📂 Loaded X existing student(s) from 'hogwarts_students.csv'`).
 
@@ -206,9 +230,10 @@ Once confirmed, `hogwarts_students.csv` is removed from disk. The next time you 
 
 ## 🛠️ Troubleshooting
 
-- **`ModuleNotFoundError: No module named 'essentials'`:** Make sure you run `python main.py` from inside the root `hogwarts-project/` directory, not from inside `essentials/`.
+- **`ModuleNotFoundError: No module named 'essentials'`:** Make sure you run `python main.py` (or `build.bat` / `build.sh`) from inside the root `hogwarts-project/` directory, not from inside `essentials/`.
 - **`TypeError: unsupported operand type(s) for |`:** Your Python version is older than 3.10. Upgrade to Python 3.10+ using the installation guide above.
 - **CSV file not found:** `hogwarts_students.csv` is only created after the **first student** is successfully sorted.
+- **Windows SmartScreen warning on `pyHogwarts.exe`:** Because locally compiled executables are unsigned, Windows Defender may show *"Windows protected your PC"*. Click **More info** → **Run anyway**.
 
 ---
 

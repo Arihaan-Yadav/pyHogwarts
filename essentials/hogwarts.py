@@ -1,19 +1,65 @@
+import random
+
+
 # Errors
 class StudentInHouseError(Exception):
     pass
+
 
 class TraitHouseError(Exception):
     pass
 
 
 class Student:
-    def __init__(self, name, trait):
+    def __init__(self, name: str, trait: str):
         self.name = name
         self.trait = trait.lower()
-        self.house = None
+        self.house: str | None = None
 
-    def __str__(self):
-        return f"A student of Hogwarts"
+        # RPG Stats
+        self.hp: int = 100
+        self.max_hp: int = 100
+        self.energy: int = 60
+        self.max_energy: int = 60
+        self.potions: int = 1
+        self.spells: dict[str, dict[str, int]] = {
+            "Flipendo": {"power": 18, "cost": 10},   # Basic knockback jinx
+            "Protego": {"power": -20, "cost": 15},   # Healing / shield charm
+        }
+
+    def is_conscious(self) -> bool:
+        return self.hp > 0
+
+    def learn_spell(self, spell_name: str, power: int, cost: int) -> None:
+        self.spells[spell_name] = {"power": power, "cost": cost}
+
+    def rest(self) -> None:
+        self.hp = self.max_hp
+        self.energy = self.max_energy
+
+    def cast_spell(self, spell_name: str, target: "Student") -> str:
+        if spell_name not in self.spells:
+            return f"❌ {self.name} doesn't know {spell_name}!"
+
+        spell = self.spells[spell_name]
+        if self.energy < spell["cost"]:
+            return f"⚠️ {self.name} doesn't have enough energy for {spell_name}!"
+
+        self.energy -= spell["cost"]
+        power = spell["power"]
+
+        if power < 0:
+            heal_amount = abs(power)
+            self.hp = min(self.max_hp, self.hp + heal_amount)
+            return f"🛡️ {self.name} casts {spell_name} and restores {heal_amount} HP! (HP: {self.hp}/{self.max_hp})"
+        else:
+            variance = random.randint(-3, 4)
+            damage = max(5, power + variance)
+            target.hp = max(0, target.hp - damage)
+            return f"⚡ {self.name} casts {spell_name} at {target.name} for {damage} damage! ({target.name} HP: {target.hp}/{target.max_hp})"
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.house or 'Unsorted'}) | HP: {self.hp}/{self.max_hp}"
 
 
 class House:
@@ -25,7 +71,7 @@ class House:
         self.points = 0
         self.students: list[Student] = []
 
-    def add_student(self, student: Student):
+    def add_student(self, student: Student) -> None:
         self.students.append(student)
         student.house = self.name
 
@@ -44,10 +90,11 @@ class Hogwarts:
             "Hufflepuff": House("Hufflepuff", "Helga Hufflepuff", "Badger", "Earth"),
             "Slytherin": House("Slytherin", "Salazar Slytherin", "Serpent", "Water"),
         }
-    def house_cup_winner(self):
+
+    def house_cup_winner(self) -> House:
         return max(self.houses.values(), key=lambda house: house.points)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "Hogwarts School of Witchcraft and Wizardry"
 
 
@@ -56,8 +103,9 @@ class SortingHat:
         "brave": "Gryffindor",
         "studious": "Ravenclaw",
         "loyal": "Hufflepuff",
-        "ambitious": "Slytherin"
+        "ambitious": "Slytherin",
     }
+
     @classmethod
     def sort_student(cls, student: Student, hogwarts: Hogwarts) -> str:
         if student.house is not None:
@@ -69,23 +117,3 @@ class SortingHat:
 
         hogwarts.houses[house_name].add_student(student)
         return house_name
-
-
-def main(): # As a test!
-    school = Hogwarts()
-
-    student1 = Student("Harry Potter", "brave")
-    student2 = Student("Draco Malfoy", "ambitious")
-
-    sorter = SortingHat()
-    sorter.sort_student(student1, school)
-
-    school.houses["Gryffindor"].update_points(500)
-    school.houses["Slytherin"].update_points(200)
-
-    cup_winner = school.house_cup_winner()
-    print(f"Winner: {cup_winner}")
-
-
-if __name__ == "__main__":
-    main()

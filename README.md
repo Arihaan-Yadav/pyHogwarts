@@ -1,4 +1,4 @@
-# 🏰 Hogwarts School Management & Sorting Simulation
+# 🏰 pyHogwarts: A Hogwarts School Management & Sorting Simulation
 
 A Python command-line application built with Object-Oriented Programming (OOP) that simulates the Hogwarts Sorting Ceremony, manages House Cup points, queues incoming students, and persists student rosters using CSV files.
 

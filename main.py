@@ -2,6 +2,7 @@ import csv
 import os
 import queue
 import time
+
 from essentials.hogwarts import (
     Hogwarts,
     SortingHat,
